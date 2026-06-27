@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00112E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Idee ✦</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    background: #00112E;
+    color: #fff;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #0a1f4a;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #1a3a70;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 1.15rem; font-weight: 700; color: #F97626; }
+  .content { flex: 1; overflow-y: auto; padding: 20px 16px 8px; }
+  label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #8fa8d0;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    margin-top: 18px;
+  }
+  label:first-child { margin-top: 0; }
+  .required { color: #F97626; }
+  .input-row { display: flex; gap: 8px; align-items: flex-start; }
+  input[type="text"], textarea {
+    flex: 1;
+    background: #0d2254;
+    border: 1.5px solid #1a3a70;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-family: inherit;
+    padding: 12px 14px;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: #0475F9; }
+  textarea { resize: none; height: 90px; }
+  .mic-btn {
+    background: #0d2254;
+    border: 1.5px solid #1a3a70;
+    border-radius: 10px;
+    color: #8fa8d0;
+    width: 48px;
+    height: 48px;
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mic-btn.listening {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.5); }
+    50% { box-shadow: 0 0 0 10px rgba(192,57,43,0); }
+  }
+  .tag-area {
+    background: #0d2254;
+    border: 1.5px solid #1a3a70;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-height: 50px;
+    cursor: text;
+  }
+  .tag-area:focus-within { border-color: #0475F9; }
+  .tag-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #0475F9;
+    color: #fff;
+    border-radius: 14px;
+    padding: 4px 10px 4px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .tag-pill.preset { background: #1a3a70; }
+  .tag-pill .rm { cursor: pointer; font-size: 1.1rem; opacity: 0.8; padding: 0 2px; }
+  .tag-input {
+    background: none;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    flex: 1;
+    min-width: 100px;
+    padding: 2px 4px;
+  }
+  .tag-hint { font-size: 0.7rem; color: #5a7090; margin-top: 6px; margin-bottom: 10px; }
+  .preset-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .preset-btn {
+    background: #0d2254;
+    border: 1.5px solid #1a3a70;
+    color: #8fa8d0;
+    border-radius: 14px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .preset-btn.used { opacity: 0.3; }
+  .status { font-size: 0.82rem; color: #8fa8d0; margin-top: 14px; min-height: 20px; text-align: center; }
+  .status.error { color: #e74c3c; }
+  .status.success { color: #2ecc71; }
+  footer { padding: 12px 16px 28px; background: #00112E; flex-shrink: 0; }
+  .submit-btn {
+    width: 100%;
+    background: #F97626;
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 16px;
+    cursor: pointer;
+  }
+  .submit-btn:active { background: #d4621a; }
+  .submit-btn:disabled { background: #2a3a55; color: #5a7090; }
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:1.4rem">💡</span>
+  <h1>Neue Idee</h1>
+</header>
+
+<div class="content">
+  <label>Titel <span class="required">*</span></label>
+  <div class="input-row">
+    <input type="text" id="titel" placeholder="Idee benennen…">
+    <button class="mic-btn" id="mic-titel" onclick="startSpeech('titel')">🎤</button>
+  </div>
+
+  <label>Beschreibung</label>
+  <div class="input-row">
+    <textarea id="beschreibung" placeholder="Optional…"></textarea>
+    <button class="mic-btn" id="mic-beschreibung" onclick="startSpeech('beschreibung')">🎤</button>
+  </div>
+
+  <label>Tags</label>
+  <div class="tag-area" id="tag-area" onclick="document.getElementById('tag-input').focus()">
+    <input class="tag-input" id="tag-input" placeholder="Tag eingeben…" autocomplete="off"
+      onkeydown="handleTagKey(event)">
+  </div>
+  <div class="tag-hint">Enter oder Komma bestätigt · Backspace löscht letzten</div>
+  <div class="preset-tags">
+    <button class="preset-btn" data-tag="Marketing" onclick="addPreset(this)">+ Marketing</button>
+    <button class="preset-btn" data-tag="Notiz-App" onclick="addPreset(this)">+ Notiz-App</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<footer>
+  <button class="submit-btn" id="submit-btn" onclick="submitIdea()">→ In Notion speichern</button>
+</footer>
+
+<script>
+const API_KEY        = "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"; // ← hier eintragen
+const DATA_SOURCE_ID = "7988419d-ce47-8369-8815-87adc4c27165";
+const NOTION_MCP_URL = "https://mcp.notion.com/mcp";
+const PRESET_TAGS = ["Marketing", "Notiz-App"];
+
+let tags = [];
+let recognition = null;
+let currentField = null;
+
+function renderTags() {
+  const area = document.getElementById('tag-area');
+  const input = document.getElementById('tag-input');
+  area.querySelectorAll('.tag-pill').forEach(p => p.remove());
+  tags.forEach((t, i) => {
+    const pill = document.createElement('span');
+    pill.className = 'tag-pill' + (PRESET_TAGS.includes(t) ? ' preset' : '');
+    pill.innerHTML = `${t}<span class="rm" onclick="removeTag(${i})">×</span>`;
+    area.insertBefore(pill, input);
+  });
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('used', tags.includes(b.dataset.tag));
+  });
+}
+
+function addTag(val) {
+  val = val.trim().replace(/,+$/, '').trim();
+  if (!val || tags.includes(val)) return;
+  tags.push(val);
+  renderTags();
+}
+
+function removeTag(i) { tags.splice(i, 1); renderTags(); }
+function addPreset(btn) { if (btn.classList.contains('used')) return; addTag(btn.dataset.tag); }
+
+function handleTagKey(e) {
+  const input = e.target;
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    addTag(input.value);
+    input.value = '';
+  } else if (e.key === 'Backspace' && !input.value && tags.length) {
+    tags.pop();
+    renderTags();
+  }
+}
+
+function setStatus(msg, type = '') {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status ' + type;
+}
+
+function startSpeech(fieldId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setStatus('Spracheingabe nicht verfügbar.', 'error'); return; }
+  if (recognition && currentField === fieldId) { recognition.stop(); return; }
+  if (recognition) recognition.stop();
+  recognition = new SR();
+  recognition.lang = 'de-DE';
+  recognition.interimResults = false;
+  currentField = fieldId;
+  document.getElementById('mic-' + fieldId).classList.add('listening');
+  setStatus('🎤 Sprich jetzt…');
+  recognition.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    const el = document.getElementById(fieldId);
+    el.value = (el.value ? el.value + ' ' : '') + txt;
+    setStatus('Eingabe übernommen.');
+  };
+  recognition.onerror = () => setStatus('Fehler bei Spracheingabe.', 'error');
+  recognition.onend = () => {
+    document.getElementById('mic-' + fieldId).classList.remove('listening');
+    currentField = null;
+  };
+  recognition.start();
+}
+
+async function submitIdea() {
+  const tagInput = document.getElementById('tag-input');
+  if (tagInput.value.trim()) { addTag(tagInput.value); tagInput.value = ''; }
+  const titel = document.getElementById('titel').value.trim();
+  if (!titel) { setStatus('Titel ist Pflichtfeld.', 'error'); return; }
+  const beschreibung = document.getElementById('beschreibung').value.trim();
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  setStatus('Wird gespeichert…');
+  const props = { Title: titel };
+  if (beschreibung) props.Beschreibung = beschreibung;
+  if (tags.length) props.Tags = JSON.stringify(tags);
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: "Du bist ein Assistent. Erstelle einen Notion-Eintrag. Antworte nur mit: DONE",
+        messages: [{ role: "user", content: `Erstelle einen neuen Eintrag in der Notion-Datenbank (data_source_id: ${DATA_SOURCE_ID}):\n${JSON.stringify(props, null, 2)}` }],
+        mcp_servers: [{ type: "url", url: NOTION_MCP_URL, name: "notion-mcp" }]
+      })
+    });
+    if (resp.ok) {
+      setStatus('✓ Gespeichert!', 'success');
+      document.getElementById('titel').value = '';
+      document.getElementById('beschreibung').value = '';
+      tags = [];
+      renderTags();
+    } else {
+      const err = await resp.json();
+      setStatus('Fehler: ' + (err.error?.message || resp.status), 'error');
+    }
+  } catch(e) {
+    setStatus('Netzwerkfehler.', 'error');
+  }
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
