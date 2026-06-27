@@ -78,6 +78,8 @@
     0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.5); }
     50% { box-shadow: 0 0 0 10px rgba(192,57,43,0); }
   }
+
+  /* Tag system */
   .tag-area {
     background: #0d2254;
     border: 1.5px solid #1a3a70;
@@ -128,9 +130,11 @@
     font-family: inherit;
   }
   .preset-btn.used { opacity: 0.3; }
+
   .status { font-size: 0.82rem; color: #8fa8d0; margin-top: 14px; min-height: 20px; text-align: center; }
   .status.error { color: #e74c3c; }
   .status.success { color: #2ecc71; }
+
   footer { padding: 12px 16px 28px; background: #00112E; flex-shrink: 0; }
   .submit-btn {
     width: 100%;
@@ -186,7 +190,7 @@
 </footer>
 
 <script>
-const API_KEY        = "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"; // ← hier eintragen
+const WORKER_URL     = "https://wild-silence-dea7.t-schroeck71.workers.dev";
 const DATA_SOURCE_ID = "7988419d-ce47-8369-8815-87adc4c27165";
 const NOTION_MCP_URL = "https://mcp.notion.com/mcp";
 const PRESET_TAGS = ["Marketing", "Notiz-App"];
@@ -218,7 +222,11 @@ function addTag(val) {
 }
 
 function removeTag(i) { tags.splice(i, 1); renderTags(); }
-function addPreset(btn) { if (btn.classList.contains('used')) return; addTag(btn.dataset.tag); }
+
+function addPreset(btn) {
+  if (btn.classList.contains('used')) return;
+  addTag(btn.dataset.tag);
+}
 
 function handleTagKey(e) {
   const input = e.target;
@@ -243,12 +251,15 @@ function startSpeech(fieldId) {
   if (!SR) { setStatus('Spracheingabe nicht verfügbar.', 'error'); return; }
   if (recognition && currentField === fieldId) { recognition.stop(); return; }
   if (recognition) recognition.stop();
+
   recognition = new SR();
   recognition.lang = 'de-DE';
   recognition.interimResults = false;
   currentField = fieldId;
+
   document.getElementById('mic-' + fieldId).classList.add('listening');
   setStatus('🎤 Sprich jetzt…');
+
   recognition.onresult = e => {
     const txt = e.results[0][0].transcript;
     const el = document.getElementById(fieldId);
@@ -266,19 +277,23 @@ function startSpeech(fieldId) {
 async function submitIdea() {
   const tagInput = document.getElementById('tag-input');
   if (tagInput.value.trim()) { addTag(tagInput.value); tagInput.value = ''; }
+
   const titel = document.getElementById('titel').value.trim();
   if (!titel) { setStatus('Titel ist Pflichtfeld.', 'error'); return; }
+
   const beschreibung = document.getElementById('beschreibung').value.trim();
   const btn = document.getElementById('submit-btn');
   btn.disabled = true;
   setStatus('Wird gespeichert…');
+
   const props = { Title: titel };
   if (beschreibung) props.Beschreibung = beschreibung;
   if (tags.length) props.Tags = JSON.stringify(tags);
+
   try {
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    const resp = await fetch(WORKER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
         max_tokens: 1000,
@@ -287,6 +302,7 @@ async function submitIdea() {
         mcp_servers: [{ type: "url", url: NOTION_MCP_URL, name: "notion-mcp" }]
       })
     });
+
     if (resp.ok) {
       setStatus('✓ Gespeichert!', 'success');
       document.getElementById('titel').value = '';
