@@ -190,9 +190,7 @@
 </footer>
 
 <script>
-const WORKER_URL     = "https://wild-silence-dea7.t-schroeck71.workers.dev";
-const DATA_SOURCE_ID = "7988419d-ce47-8369-8815-87adc4c27165";
-const NOTION_MCP_URL = "https://mcp.notion.com/mcp";
+const WORKER_URL = "https://wild-silence-dea7.t-schroeck71.workers.dev";
 const PRESET_TAGS = ["Marketing", "Notiz-App"];
 
 let tags = [];
@@ -286,21 +284,11 @@ async function submitIdea() {
   btn.disabled = true;
   setStatus('Wird gespeichert…');
 
-  const props = { Title: titel };
-  if (beschreibung) props.Beschreibung = beschreibung;
-  if (tags.length) props.Tags = JSON.stringify(tags);
-
   try {
     const resp = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1000,
-        system: "Du bist ein Assistent. Erstelle einen Notion-Eintrag. Antworte nur mit: DONE",
-        messages: [{ role: "user", content: `Erstelle einen neuen Eintrag in der Notion-Datenbank (data_source_id: ${DATA_SOURCE_ID}):\n${JSON.stringify(props, null, 2)}` }],
-        mcp_servers: [{ type: "url", url: NOTION_MCP_URL, name: "notion-mcp" }]
-      })
+      body: JSON.stringify({ titel, beschreibung, tags })
     });
 
     if (resp.ok) {
